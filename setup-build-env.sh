@@ -1,6 +1,7 @@
 #!/bin/sh
 # setup-build-env.sh — prepare a Debian box for the Deco XE75 firmware
-# builder (REPRODUCE.md §4).
+# builder (REPRODUCE.md §4). Works on any apt-based Debian/Ubuntu,
+# including WSL2 — your own computer is enough.
 #
 # Usage:  sh setup-build-env.sh        (as root)
 # Verified on Debian 13 (trixie), 2026-12-08, clean-room rehearsal.

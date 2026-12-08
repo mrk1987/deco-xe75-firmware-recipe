@@ -72,7 +72,11 @@ unverified.
 - Dependencies: python3 (3.10+), `cryptography` (signing/keygen/AES),
   squashfs-tools **4.6.1** (newer/older versions differ in flags and
   defaults — REPRODUCE.md §4 has the quirks that cost real build
-  cycles), p7zip/unzip, ssh+scp client.
+  cycles), p7zip/unzip. An ssh+scp client is only needed for the
+  optional `--ct <remote-host>` mode; `setup-build-env.sh` installs
+  everything on Debian/Ubuntu/WSL. The build runs on the user's own
+  computer — or a Raspberry Pi with Debian — no server or second
+  machine.
 - `python3 tools/deco_fw_repack.py genkey 2048 <key>.pem` — writes the
   PEM and prints the base64 blob that replaces TP-Link's inside the
   patched `nvrammanager`.
