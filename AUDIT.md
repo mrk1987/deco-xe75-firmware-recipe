@@ -41,8 +41,11 @@ the guide and the repo get finished in a known order.
    128/Proxmox internals, no serials/MACs. Neutral examples only.
 5. **examples/mods-minimal** — promote + placeholder keys + a README
    explaining each file (motd/rc.local/crontabs/authorized_keys/nm).
-6. **License confirmation** — MIT copied from the decodash repo
-   (Andreas' established choice for the console); confirm for this repo.
+6. ~~**License confirmation**~~ — **DONE: MIT confirmed by Andreas
+   2026-12-08** (copied from the decodash repo). Also added
+   2026-12-08: `AGENTS.md` + `CLAUDE.md` pointer — the repo's
+   agent-facing guidance (hard limits, device rules, build rules,
+   verification culture) for users who let an AI agent do the work.
 7. **Public-flip sweep** — grep the whole repo for personal data
    (names, home IP ranges, the LAN domain, serials, MACs, CT/Proxmox
    paths, workshop repo names) and delete or move this audit file.
