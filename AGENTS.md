@@ -109,7 +109,7 @@ repo improves).
   public flip).
 - `docs/` — deep material: container format, verification
   architecture, key bridge, builder pipeline + five bugs, root
-  channel, rollback drill (ports pending per AUDIT).
+  channel, rollback drill (all ported 2026-12-08).
 - `tools/` — builder + container tools.
 - `examples/` — mods-tree templates (pending).
 - `CREDITS.md`, `LICENSE` (MIT), `SECURITY.md` — keep attributions

@@ -113,7 +113,7 @@ image you build carries the patched binary, so the chain is
 self-sustaining: every future flash verifies with your key.
 
 Full detail: `docs/verification-architecture.md` and
-`docs/the-key-bridge.md` *(ports pending)*. The trust matrix that
+`docs/the-key-bridge.md`. The trust matrix that
 falls out of this (which binary accepts which image) is in §10–11 —
 it surprises people: **the patched nm rejects stock-signed images and
 the stock nm rejects yours.** Cross-flashing means running the
@@ -124,8 +124,7 @@ the stock nm rejects yours.** Cross-flashing means running the
 On the Debian build machine:
 
 ```sh
-sudo apt install python3 python3-pip squashfs-tools p7zip-full openssh-client
-python3 -m pip install --user cryptography
+sudo apt install python3 python3-cryptography squashfs-tools p7zip-full unzip openssh-client
 ```
 
 **squashfs-tools version warning (hard-won):** the recipe was built and
@@ -135,12 +134,13 @@ size is already 128 KiB = 131072, which the stock rootfs uses), and its
 *default* compressor is gzip — a build that forgets `-comp xz` produces
 a ~38 MB rootfs instead of ~30 MB. Newer squashfs-tools versions
 behave differently; if your build's size is off, check the tool version
-first. `setup-build-env.sh` *(pending)* automates this with a
-self-check.
+first. **`setup-build-env.sh`** automates all of the above with a
+self-check (package install, version check, a live `mksquashfs -comp xz
+-b 131072` probe) — verified on a fresh Debian 13 box, 2026-12-08.
 
-The builder needs `unsquashfs`/`mksquashfs` reachable — currently via
-`--ct <host>` (ssh/scp to a Debian box that has them) or, in the
-updated tooling, `--ct local`.
+The builder needs `unsquashfs`/`mksquashfs` reachable — run the builder
+on that box (`--ct local`, the default) or point `--ct <host>` at a
+Debian box that has them (the builder drives it over ssh/scp).
 
 ## 5. Get and verify the stock image
 
@@ -254,7 +254,7 @@ for **every** v200 image — the header digest covers the plaintext, not
 the encrypted file.
 
 The five bugs these rules encode (with the failure output of each) are
-documented in `docs/builder-pipeline.md` *(port pending)* — read it
+documented in `docs/builder-pipeline.md` — read it
 before debugging your own build.
 
 ## 9. Reach the device (one-time setup)
@@ -264,7 +264,7 @@ Device-side commands ride the Deco's **`tmpsvr` debug path on TCP
 was publicly disclosed by **CPlusPlus17** (see CREDITS.md; this recipe
 builds on that disclosure, it did not discover it). Authentication is
 the TP-Link ID account (password transport) or an installed root key.
-`docs/root-channel.md` *(port pending)* documents the transport, its
+`docs/root-channel.md` documents the transport, its
 failure modes (refused forwarding after reboot, memory-pressure
 refusals under hub load) and the tools used.
 
@@ -331,8 +331,8 @@ Then watch the mesh re-form and clients come back.
 
 The stock image (§5) plus the **stock** `nvrammanager` (extracted from
 the stock rootfs — the same binary that ships in it; hash recorded in
-`AUDIT.md`'s facts for the verified build) flash back through the
-identical loop: push both, dry-run with the stock nm, flash detached.
+`docs/evidence.md`) flash back through the identical loop: push both,
+dry-run with the stock nm, flash detached.
 
 There is **no software-only way to reboot into the other bank** — the
 boot bank comes from metadata that only the flasher writes (U-Boot's
@@ -362,7 +362,7 @@ running bank** — that writes the stock bank. Check
 (bank 1 = `0_4`, bank 2 = `0_6`).
 
 Full drill record (command sequences, log excerpts, timings):
-`docs/rollback-drill.md` *(port pending)*.
+`docs/rollback-drill.md`.
 
 ## 12. Troubleshooting
 
@@ -397,5 +397,4 @@ cross-strip).
   version file, patched nm, mesh rejoin, memory).
 - The rollback drill in both directions (custom→stock→custom), with
   metadata commit logs and ~2.5-minute recoveries, no hangs.
-- Dates, hashes and evidence summaries: `docs/evidence.md` *(port
-  pending)*.
+- Dates, hashes and evidence summaries: `docs/evidence.md`.

@@ -55,7 +55,7 @@ from deco_fw_repack import (  # noqa: E402
 HERE = Path(__file__).resolve().parent.parent
 STOCK_BLOCK_SIZE = 131072  # shipped 1.5.1 rootfs: xz, 128 KiB blocks
 # rootfs1/rootfs2 are fixed-size dynamic UBI volumes: 246 LEB x 126,976 B
-# = 31,236,096 B (ubinfo -a on spare .93, 2026-12-06). The flasher writes
+# = 31,236,096 B (ubinfo -a on a verified spare, 2026-12-06). The flasher writes
 # the squashfs segment (padded size) to the volume, so a rebuilt squashfs
 # larger than this cannot be flashed. v3.2 sits at 30,109,696 -> ~1.07 MiB
 # of headroom for added content (e.g. tools/deco_bundle_tools.py kits).
