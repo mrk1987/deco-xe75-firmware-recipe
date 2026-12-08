@@ -1,0 +1,3 @@
+Deco XE75 custom firmware (example mods tree)
+  Built with tools/deco_fw_build.py from the stock 1.5.1 base.
+  Your own key signs it; your own nvrammanager verifies it.

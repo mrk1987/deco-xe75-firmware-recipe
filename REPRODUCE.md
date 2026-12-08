@@ -234,12 +234,24 @@ that will bite you if you hand-roll):
 - The header digest rule: MD5 over the salted region with the
   signature zeroed.
 
-Verify the output before flashing:
+Verify the output before flashing — pass **your signing PEM** so the
+tool can recover the salt from your signature. (Without it, salt
+recovery uses the fleet key, which only matches TP-Link-signed images;
+a custom image then reports `salt=None` and `roundtrip` says
+`NO COMPONENTS` — that is the tool, not your build.)
 
 ```sh
-python3 tools/deco_fw_repack.py inspect <your-image>.bin
-python3 tools/deco_fw_repack.py roundtrip <your-image>.bin
+python3 tools/deco_fw_repack.py inspect  <your-image>.bin your.pem
+python3 tools/deco_fw_repack.py roundtrip <your-image>.bin your.pem
 ```
+
+What a good run looks like (verified on a clean-room build box,
+2026-12-08): `inspect` shows the salt, `framing=A`, the TOC entries and
+the component map; `roundtrip` ends with `tiling covers plaintext
+exactly: True`, `md5 rule … (plaintext): True` and `re-encrypt[none]
+matches original ciphertext: True`. `md5 rule (file): False` is normal
+for **every** v200 image — the header digest covers the plaintext, not
+the encrypted file.
 
 The five bugs these rules encode (with the failure output of each) are
 documented in `docs/builder-pipeline.md` *(port pending)* — read it

@@ -76,9 +76,11 @@ unverified.
 - `python3 tools/deco_fw_repack.py genkey 2048 <key>.pem` — writes the
   PEM and prints the base64 blob that replaces TP-Link's inside the
   patched `nvrammanager`.
-- `patch-nm` / `sign` / `inspect` / `roundtrip` / `decrypt` — exact
-  argument orders are being re-verified in the clean-room rehearsal
-  (AUDIT gap 1); until then, read the tool source, don't guess.
+- `patch-nm` / `sign` / `inspect` / `roundtrip` / `decrypt` — argument
+  orders verified in the clean-room rehearsal (2026-12-08): `patch-nm
+  <b64-or-pem> "" <out> <stock-nm>` (empty string skips the 1024
+  blob), and `inspect` / `roundtrip` / `decrypt` take the signing PEM
+  as an optional last argument.
 - `python3 tools/deco_fw_build.py build <stock>.bin <mods-dir>
   <out>.bin --ct <debian-box> --key <key>.pem` — the pipeline and its
   hard-won rules (rootfs volume max 31,236,096 B; `mksquashfs
@@ -87,8 +89,9 @@ unverified.
   rejection sampling) are documented in the guide. **Do not hand-roll
   container steps** — every rule exists because violating it failed on
   real hardware.
-- After a build, `inspect` + `roundtrip` must pass before the image is
-  offered as flashable.
+- After a build, `inspect` + `roundtrip` — both with your signing PEM
+  as the last argument — must pass before the image is offered as
+  flashable.
 
 ## Verification culture
 

@@ -1,0 +1,3 @@
+# Put your own public key(s) here, one per line.
+# Format: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... you@host
+# (This example ships no key on purpose.)

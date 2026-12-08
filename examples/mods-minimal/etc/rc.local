@@ -1,0 +1,11 @@
+#!/bin/sh
+# Example rc.local for the XE75 custom firmware mods tree.
+# Runs at the end of every boot, AFTER the vendor /etc ramfs rebuild
+# (which copies THIS factory tree, so these mods are the factory state).
+
+[ -f /etc/custom-fw-version ] || {
+    echo "XE75 custom firmware (example mods tree)" \
+        > /etc/custom-fw-version
+}
+
+exit 0

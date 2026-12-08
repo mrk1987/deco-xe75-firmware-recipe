@@ -1,0 +1,1 @@
+*/10 * * * * sh /etc/rc.local >/dev/console 2>&1
