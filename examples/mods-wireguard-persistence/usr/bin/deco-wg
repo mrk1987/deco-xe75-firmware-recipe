@@ -1,0 +1,185 @@
+#!/bin/sh
+# deco-wg — WireGuard persistence service for the Deco XE75 (v3.4 recipe).
+#
+# The wg_server control action is runtime-only (state in /tmp + netfilter +
+# the link, gone at reboot). This service makes the configuration durable:
+#
+#   /data/wg/            persistent state (UBIFS; /data survives reboots)
+#     server-key           private key (600; generated on first up if absent)
+#     server-pub           public key
+#     params               "<tunnel-net>|<lan-if>|<port>"
+#     peers.list           "<pubkey>|<allowed-ips>|<psk-file>" lines (psk-file
+#                          may be empty; the psk file holds the base64 key)
+#     psk/                 durable copies of the peers' psk files
+#     enabled              marker — the server comes up at boot ONLY when it
+#                          exists (WG off unless configured; never auto-on)
+#
+# Factory-tree placement (v3.4 mods): this script at /usr/bin/deco-wg plus
+# one rc.local line:
+#     [ -x /usr/bin/deco-wg ] && /usr/bin/deco-wg up >/dev/null 2>&1
+# rc.local runs at boot AND every 10 min (vendor cron), so `up` is
+# idempotent: it skips when the interface already matches the saved config
+# (marker /tmp/wg-service-applied = params|peer-count|peers-md5) and
+# rebuilds on drift (including peer-list changes).
+#
+# Commands: up | down | save | status
+#   up    bring the server up from /data/wg (no-op without the marker)
+#   down  tear down runtime (rules + link; /data/wg untouched)
+#   save  migrate the RUNNING state (/tmp/wg-server-*, wg-peers.list) into
+#         /data/wg + create the enabled marker — the runtime->durable flow
+#   status  report marker/interface/params/peers/rules
+#
+# The rule set is from the runtime proof:
+# vendor zone INPUT drops INNER wg0 traffic (one ACCEPT fixes it), FORWARD
+# needs the wg0->LAN accept, LAN access needs MASQUERADE; ip_forward is
+# already 1 on satellites. LAN-first: no internet exposure is configured
+# or implied here. Config format is setconf/syncconf (NOT wg-quick): the
+# address is assigned with `ip addr add`, PresharedKey carries the key
+# itself (wg(8) 1.0.20210914).
+
+WG_DIR=/data/wg
+IFACE=wg0
+CONF=/tmp/wg-server.conf
+APPLIED=/tmp/wg-service-applied
+
+wg_conf_write() {
+    (
+        echo "[Interface]"
+        echo "PrivateKey = $(cat $WG_DIR/server-key)"
+        echo "ListenPort = $(cut -d'|' -f3 $WG_DIR/params)"
+        while IFS='|' read -r PUB ALLOWED PSKFILE; do
+            [ -n "$PUB" ] || continue
+            echo "[Peer]"
+            echo "PublicKey = $PUB"
+            echo "AllowedIPs = $ALLOWED"
+            [ -n "$PSKFILE" ] && [ -s "$PSKFILE" ] && echo "PresharedKey = $(cat "$PSKFILE")"
+        done < $WG_DIR/peers.list
+    ) > $CONF
+    chmod 600 $CONF
+}
+
+wg_rules_add() {
+    NET="$1"
+    LAN_IF="$2"
+    if [ "$(cat /proc/sys/net/ipv4/ip_forward 2>/dev/null)" != "1" ]; then
+        sysctl -w net.ipv4.ip_forward=1 >/dev/null 2>&1
+    fi
+    iptables -C INPUT -i $IFACE -j ACCEPT 2>/dev/null \
+        || iptables -I INPUT 1 -i $IFACE -j ACCEPT
+    iptables -C FORWARD -i $IFACE -o "$LAN_IF" -s "$NET" -j ACCEPT 2>/dev/null \
+        || iptables -I FORWARD 1 -i $IFACE -o "$LAN_IF" -s "$NET" -j ACCEPT
+    iptables -t nat -C POSTROUTING -s "$NET" -o "$LAN_IF" -j MASQUERADE 2>/dev/null \
+        || iptables -t nat -A POSTROUTING -s "$NET" -o "$LAN_IF" -j MASQUERADE
+}
+
+wg_rules_del() {
+    NET="$1"
+    LAN_IF="$2"
+    iptables -D INPUT -i $IFACE -j ACCEPT 2>/dev/null
+    if [ -n "$NET" ] && [ -n "$LAN_IF" ]; then
+        iptables -D FORWARD -i $IFACE -o "$LAN_IF" -s "$NET" -j ACCEPT 2>/dev/null
+        iptables -t nat -D POSTROUTING -s "$NET" -o "$LAN_IF" -j MASQUERADE 2>/dev/null
+    fi
+}
+
+down() {
+    NET=$(cut -d'|' -f1 $WG_DIR/params 2>/dev/null)
+    LAN_IF=$(cut -d'|' -f2 $WG_DIR/params 2>/dev/null)
+    wg_rules_del "$NET" "$LAN_IF"
+    ip link del $IFACE 2>/dev/null
+    rm -f $APPLIED
+}
+
+up() {
+    [ -f $WG_DIR/enabled ] || exit 0
+    [ -s $WG_DIR/params ] || { echo "deco-wg: no params in $WG_DIR" >&2; exit 1; }
+    if [ ! -s $WG_DIR/server-key ]; then
+        wg genkey > $WG_DIR/server-key \
+            && chmod 600 $WG_DIR/server-key \
+            && wg pubkey < $WG_DIR/server-key > $WG_DIR/server-pub
+    fi
+    [ -f $WG_DIR/peers.list ] || : > $WG_DIR/peers.list
+    NET=$(cut -d'|' -f1 $WG_DIR/params)
+    LAN_IF=$(cut -d'|' -f2 $WG_DIR/params)
+    [ -n "$LAN_IF" ] || LAN_IF=br-lan
+    set -- $(printf '%s' "${NET%%/*}" | tr '.' ' ')
+    SERVER_IP="$1.$2.$3.$(( $4 + 1 ))"
+    PREFIX=${NET#*/}
+    # The marker covers params + peer count + the peer LIST's md5, so a
+    # peer change is drift too (up rebuilds instead of skipping).
+    MARK="$(cat $WG_DIR/params)|$(grep -c . $WG_DIR/peers.list 2>/dev/null)|$(md5sum $WG_DIR/peers.list 2>/dev/null | cut -d' ' -f1)"
+    if ip link show $IFACE >/dev/null 2>&1; then
+        if [ -f $APPLIED ] && [ "$(cat $APPLIED)" = "$MARK" ]; then
+            echo "deco-wg: already applied"
+            exit 0
+        fi
+        down
+    fi
+    ip link add $IFACE type wireguard \
+        || { echo "deco-wg: link add failed" >&2; exit 1; }
+    ip addr add $SERVER_IP/$PREFIX dev $IFACE
+    wg_conf_write
+    wg setconf $IFACE $CONF \
+        || { echo "deco-wg: setconf failed" >&2; exit 1; }
+    ip link set $IFACE up
+    wg_rules_add "$NET" "$LAN_IF"
+    echo "$MARK" > $APPLIED
+    echo "deco-wg: up ($SERVER_IP/$PREFIX, peers: $(grep -c . $WG_DIR/peers.list 2>/dev/null))"
+}
+
+save() {
+    [ -s /tmp/wg-server-key ] \
+        || { echo "deco-wg: no runtime server to save" >&2; exit 1; }
+    mkdir -p $WG_DIR/psk
+    cp /tmp/wg-server-key $WG_DIR/server-key && chmod 600 $WG_DIR/server-key
+    cp /tmp/wg-server-pub $WG_DIR/server-pub 2>/dev/null
+    cp /tmp/wg-server-params $WG_DIR/params
+    NEW=/tmp/wg-peers-new.list
+    : > $NEW
+    while IFS='|' read -r PUB ALLOWED PSKFILE; do
+        [ -n "$PUB" ] || continue
+        if [ -n "$PSKFILE" ] && [ -s "$PSKFILE" ]; then
+            DEST="$WG_DIR/psk/$(basename "$PSKFILE")"
+            cp "$PSKFILE" "$DEST" && chmod 600 "$DEST"
+            PSKFILE="$DEST"
+        else
+            PSKFILE=""
+        fi
+        echo "$PUB|$ALLOWED|$PSKFILE" >> $NEW
+    done < /tmp/wg-peers.list 2>/dev/null
+    cp $NEW $WG_DIR/peers.list
+    rm -f $NEW
+    touch $WG_DIR/enabled
+    echo "deco-wg: saved runtime state to $WG_DIR (enabled at boot)"
+}
+
+status() {
+    echo "enabled: $([ -f $WG_DIR/enabled ] && echo yes || echo no)"
+    echo "iface: $(ip link show $IFACE >/dev/null 2>&1 && echo up || echo absent)"
+    [ -f $WG_DIR/params ] && echo "params: $(cat $WG_DIR/params)"
+    [ -f $WG_DIR/peers.list ] && echo "peers: $(grep -c . $WG_DIR/peers.list 2>/dev/null)"
+    [ -f $WG_DIR/server-pub ] && echo "server-pub: $(cat $WG_DIR/server-pub)"
+    echo "applied-marker: $(cat $APPLIED 2>/dev/null || echo none)"
+    if ip link show $IFACE >/dev/null 2>&1; then
+        wg show $IFACE 2>/dev/null
+        NET=$(cut -d'|' -f1 $WG_DIR/params 2>/dev/null)
+        LAN_IF=$(cut -d'|' -f2 $WG_DIR/params 2>/dev/null)
+        if [ -n "$NET" ] && [ -n "$LAN_IF" ]; then
+            iptables -C INPUT -i $IFACE -j ACCEPT 2>/dev/null \
+                && echo "rule input: yes" || echo "rule input: no"
+            iptables -C FORWARD -i $IFACE -o "$LAN_IF" -s "$NET" -j ACCEPT 2>/dev/null \
+                && echo "rule forward: yes" || echo "rule forward: no"
+            iptables -t nat -C POSTROUTING -s "$NET" -o "$LAN_IF" -j MASQUERADE 2>/dev/null \
+                && echo "rule nat: yes" || echo "rule nat: no"
+        fi
+    fi
+}
+
+case "$1" in
+    up)     up ;;
+    down)   down ;;
+    save)   save ;;
+    status) status ;;
+    *)      echo "usage: deco-wg up|down|save|status" >&2; exit 2 ;;
+esac
+exit 0

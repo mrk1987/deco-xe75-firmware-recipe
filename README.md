@@ -33,11 +33,17 @@ with **your own RSA key**, how to flash it, and how to roll back.
   whatever factory-tree mods you choose.
 - A working rollback path: the dual-bank layout, the stock image you
   keep, and the drill procedure.
+- Optional factory-tree features you can drop into the mods tree — e.g. a
+  **persistent WireGuard server** ([docs/wireguard-persistence.md](docs/wireguard-persistence.md),
+  ready-to-use script in `examples/mods-wireguard-persistence/`).
 
 ## Related
 
-- **DecoDash**, the mesh console that pairs with this work:
-  <https://github.com/mrk1987/decodash>
+- **DecoDash** — an optional mesh console that pairs with this work: it
+  watches the mesh and, over the device root channel, manages the things
+  this recipe makes possible (a persistent WireGuard/OpenVPN server, QoS,
+  radio controls, firewall, port forwards, schedules). Use it or not — the
+  firmware mods stand on their own. <https://github.com/mrk1987/decodash>
 - Credits: [CREDITS.md](CREDITS.md) · License: [LICENSE](LICENSE) (MIT)
   · Security: [SECURITY.md](SECURITY.md)
 
