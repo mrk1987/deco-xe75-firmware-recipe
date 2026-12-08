@@ -315,27 +315,39 @@ cut -d' ' -f1 /proc/uptime          # fresh uptime
 
 Then watch the mesh re-form and clients come back.
 
-## 11. Rollback (and keeping a stock bank)
+## 11. Rollback — and the iteration loop that never consumes stock
 
 The stock image (§5) plus the **stock** `nvrammanager` (extracted from
 the stock rootfs — the same binary that ships in it; hash recorded in
 `AUDIT.md`'s facts for the verified build) flash back through the
-identical loop: push both, dry-run with the stock nm (`-c` on a
-stock-signed image passes with the stock binary), flash detached.
+identical loop: push both, dry-run with the stock nm, flash detached.
 
-Bank planning that preserves a stock fallback (the procedure the
-rollback drill exercised):
+There is **no software-only way to reboot into the other bank** — the
+boot bank comes from metadata that only the flasher writes (U-Boot's
+serial console is the physical exception). You don't need one:
+flashing stock when the stock bank already holds stock is an
+**idempotent rewrite + flip** — the rollback drill proved re-committing
+the same content works. That *is* your "reboot into stock": about two
+and a half minutes per switch.
 
-1. From your custom boot, flash **stock** → the inactive bank becomes
-   stock, the flip makes stock active, your custom bank stays valid as
-   fallback.
-2. From that stock boot, flash **your image** → it rewrites the
-   (already-custom) inactive bank; stock survives as the fallback.
-   End state: `{active: custom, fallback: stock}`.
+From there, the safe iteration loop:
 
-Never flash the same version from a boot of that same version without
-checking `root=` first — that writes the *other* bank and can consume
-your stock fallback.
+1. **Flash stock** — if the stock bank holds stock it is rewritten with
+   identical content and the device flips to stock. (If it holds an
+   older build instead, that build is what gets replaced — fine.)
+2. **Flash your custom image from that stock boot** — the write always
+   goes to the *inactive* bank, i.e. your custom bank; the flip makes
+   it active. **Stock never moves.**
+3. Repeat 1–2 for every new build. The only thing a cycle consumes is
+   the previous custom build — which is the point.
+
+End state: `{active: custom, fallback: stock}`, stable under any
+number of iterations.
+
+The one cardinal rule: **never flash custom while custom is the
+running bank** — that writes the stock bank. Check
+`root=/dev/ubiblock0_N` in `/proc/cmdline` before every flash
+(bank 1 = `0_4`, bank 2 = `0_6`).
 
 Full drill record (command sequences, log excerpts, timings):
 `docs/rollback-drill.md` *(port pending)*.

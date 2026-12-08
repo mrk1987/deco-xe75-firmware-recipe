@@ -37,10 +37,13 @@ unverified.
 1. **Read-only first.** Identify the device, its firmware and the bank
    state (`grep -o "root=[^ ]*" /proc/cmdline`) before proposing any
    write.
-2. **A flash writes the *inactive* bank.** Know which bank is active;
-   plan which one survives (REPRODUCE.md §11 bank planning). Ask the
-   user before flashing — a same-version reflash from the wrong boot
-   consumes the stock fallback.
+2. **A flash writes the *inactive* bank.** Know which bank is active
+   (`root=` in `/proc/cmdline`). The safe iteration pattern
+   (REPRODUCE.md §11): flash custom **only from a stock boot**; to get
+   back to stock, flash stock (idempotent when the stock bank already
+   holds stock — proven in the drill). Cardinal rule: never flash
+   custom while custom is the running bank — that writes the stock
+   bank. Ask the user before flashing.
 3. **Dry run before every flash** (`nmp -c image`): expect exactly
    `rsa2048 verify ok!` + `check firmware file success!`. Note that
    **`-c` consumes the image file** — re-push before `-u`.
