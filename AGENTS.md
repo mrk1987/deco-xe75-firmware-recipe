@@ -8,11 +8,11 @@ hardware the user owns.
 
 ## Status
 
-Draft (2026-12-08). `REPRODUCE.md` is the authoritative walkthrough;
-`AUDIT.md` lists the known gaps (internal file — it gets removed or
-moved before the public release). Until the clean-room rehearsal
-completes, treat command details marked *(pending)* in the guide as
-unverified.
+v1.0 (2026-12-08). `REPRODUCE.md` is the authoritative walkthrough.
+Both paths were rehearsed before this release: the build path in
+clean-room rehearsals on fresh machines, the device path in a flash
+rehearsal on the authors' spare unit (flash, rollback, both
+directions). Command details not marked as placeholders were run.
 
 ## Hard limits
 
@@ -109,8 +109,6 @@ repo improves).
 ## Repo map
 
 - `REPRODUCE.md` — the walkthrough; authoritative order of operations.
-- `AUDIT.md` — internal gap list and verified facts (remove before
-  public flip).
 - `docs/` — deep material: container format, verification
   architecture, key bridge, builder pipeline + five bugs, root
   channel, rollback drill (all ported 2026-12-08).

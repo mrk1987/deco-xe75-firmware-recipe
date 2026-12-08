@@ -5,8 +5,10 @@ recipe for Deco XE75 (EU V1, stock 1.5.1) owners: how the device's
 firmware verification works, how to build your own signed custom image
 with **your own RSA key**, how to flash it, and how to roll back.
 
-> **Status: draft, private.** Content is being prepared for public
-> release and has not yet had its clean-room rehearsal.
+> **Version 1.0 (2026-12-08).** Rehearsed end to end before release:
+> clean-room build rehearsals on fresh machines, and a flash
+> rehearsal on spare hardware — build, flash, rollback, both
+> directions.
 
 > **Disclaimer: hobbyist research, published as-is. Flashing firmware
 > can destroy your device; the authors take NO responsibility for
@@ -21,8 +23,7 @@ with **your own RSA key**, how to flash it, and how to roll back.
    flash loop, verification, rollback, troubleshooting.
 2. **`docs/`** — the deep material: container format, verification
    architecture, the key bridge, the builder pipeline and its five
-   bugs, the root channel, the rollback drill. (Ports land with the
-   next revision.)
+   bugs, the root channel, the rollback drill record, evidence hashes.
 3. **`tools/`** — the builder and container tools: plain Python 3 plus
    `cryptography` and squashfs-tools 4.6.1 (REPRODUCE.md §4).
 

@@ -204,8 +204,8 @@ manually: slice the rootfs region and `unsquashfs` it), take
 python3 tools/deco_fw_repack.py patch-nm <blob-or-pem> <out> <stock-nm-path>
 ```
 
-*(exact argument order confirmed in the clean-room rehearsal — `AUDIT.md`
-gap 1; a `.pem` argument is turned into its blob automatically)*. The
+*(argument order verified in the clean-room rehearsal; a `.pem`
+argument is turned into its blob automatically)*. The
 patched binary must stay **exactly 106,140 bytes** for the stock
 1.5.1 build (the blob swap is length-preserving) — check it.
 
