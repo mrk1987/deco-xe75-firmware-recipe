@@ -40,8 +40,8 @@ disclosure of that file-write-to-root path is the work of:
 - **capstone** — used only for the reverse-engineering notes behind the
   verification-architecture doc.
 - **musl cross-toolchain**, **iperf3**, **ethtool**, **ldns** — the
-  optional on-device diagnostics kit (Appendix A), with pinned source
-  versions recorded in the tool manifest.
+  optional extra network tools (Appendix A); source versions recorded
+  in `docs/evidence.md`.
 
 Everything else in this repository is original work, released under the
 MIT license in `LICENSE`.

@@ -51,12 +51,13 @@ Rebuilt by `tools/deco_fw_build.py` from the stock 1.5.1 base:
 |---|---|---|---|
 | `XE75-custom-v2g.bin` | 35,687,952 | `114edc19b846887f185b8f3b5090a299a25a6ba8220972bf7aeef889ca731ba16` | bug-4 fix; flash failed on bug 5 (336 unknown bytes), U-Boot fell back |
 | `XE75-custom-v2h.bin` | 35,687,616 | `3f4697d7cacb12b99f29f0c550c2c0eacbb29e70ff5b9f8ec875874bd681f114` | all five fixes; stock size exactly |
-| `XE75-custom-v3.3.bin` | 31,538,368 | `ee1ee2000396d9e0bd4adec7af037caf9a92076239afdba94dcd19c92b35959f` | trim + kit; dry-run verified + flashed 2026-12-06; re-flashed in the rollback drill 2026-12-08 |
+| `XE75-custom-v3.3.bin` | 31,538,368 | `ee1ee2000396d9e0bd4adec7af037caf9a92076239afdba94dcd19c92b35959f` | trimmed + extra tools; dry-run verified + flashed 2026-12-06; re-flashed in the rollback drill 2026-12-08 |
 
-## Diagnostics kit (in the v3.3 image)
+## Extra network tools (in the v3.3 image)
 
-Static ARMv7 binaries bundled into the rootfs (the bundle tool lives
-in the authors' private workshop; the pins below are what it used):
+The three tools from Appendix A, bundled into the image. The build
+tool lives in the authors' workshop; the versions below are what it
+used:
 
 | Binary | Size (bytes) | SHA-256 | Source |
 |---|---|---|---|
