@@ -1,0 +1,44 @@
+# Deco XE75 — custom firmware recipe
+
+**Method, docs and tools — not firmware binaries.** A reproducible
+recipe for Deco XE75 (EU V1, stock 1.5.1) owners: how the device's
+firmware verification works, how to build your own signed custom image
+with **your own RSA key**, how to flash it safely, and how to roll back.
+
+> **Status: draft, private.** Content is being prepared for public
+> release and has not yet had its clean-room rehearsal. Read
+> [SECURITY.md](SECURITY.md) before anything else.
+
+## Start here
+
+1. **[REPRODUCE.md](REPRODUCE.md)** — the from-scratch walkthrough:
+   safety first, bill of materials, keygen, patched verifier, build,
+   flash loop, verification, rollback, troubleshooting.
+2. **`docs/`** — the deep material: container format, verification
+   architecture, the key bridge, the builder pipeline and its five
+   bugs, the root channel, the rollback drill. (Ports land with the
+   next revision.)
+3. **`tools/`** — the builder and container tools: plain Python 3 plus
+   `cryptography` and squashfs-tools 4.6.1 (REPRODUCE.md §4).
+
+## What you end up with
+
+- Your own XE75 firmware image, signed with your own key, carrying
+  whatever factory-tree mods you choose.
+- A working rollback path: the dual-bank layout, the stock image you
+  keep, and the drill procedure.
+
+## Related
+
+- **DecoDash**, the mesh console that pairs with this work:
+  <https://github.com/mrk1987/decodash>
+- Credits: [CREDITS.md](CREDITS.md) · License: [LICENSE](LICENSE) (MIT)
+  · Security: [SECURITY.md](SECURITY.md)
+
+## Hard limits
+
+- Deco XE75 **EU V1** on stock **1.5.1 (Build 23251)** only. Every
+  other variant, hardware revision or firmware version is untested and
+  out of scope.
+- Your device, your network, your risk. Keep the stock image safe —
+  it is your rollback.

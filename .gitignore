@@ -1,0 +1,16 @@
+# Secrets and large blobs never belong in this repo.
+*.pem
+*.key
+keys/
+work/
+
+# Firmware images and vendor archives: users download stock firmware
+# from TP-Link and build their own images locally.
+*.bin
+*.zip
+*.squashfs
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
