@@ -11,15 +11,43 @@ through the device's own updater, with a working rollback.** No
 binaries are published — you build everything from TP-Link's stock
 download and the tools in this repo.
 
+## Disclaimer — read this first
+
+Hobbyist research, published as-is. **You are solely responsible for
+everything you do with it.**
+
+- **No warranty.** The docs, the tools and any image you build are
+  provided "as is" — see [LICENSE](LICENSE) (MIT), which also limits
+  the authors' liability to the extent the law allows.
+- **The authors take no responsibility** for bricked or damaged
+  devices, lost data, disrupted networks, voided warranties, legal
+  trouble, or any other consequence of using — or not using — this
+  repository.
+- **Flashing firmware can destroy a device.** The dual-bank layout
+  limits some failure modes; it removes none of the risk. Nothing
+  here makes the process safe — it documents the failure modes the
+  authors observed, which may not behave the same way on your
+  hardware.
+- **Only on hardware you own**, on networks you control, and only
+  where your local law and the vendor's terms allow. This project is
+  not affiliated with, endorsed by, or supported by TP-Link; all
+  trademarks belong to their owners.
+- **You verify everything.** Hashes, expected outputs and commands
+  were correct on the authors' hardware at the time of writing.
+  Re-verify on yours before trusting them.
+
 ---
 
-## 1. Safety first (read before touching anything)
+## 1. Risk — read before touching anything
 
-- **Dual-bank A/B is your safety net.** The firmware partition holds two
-  complete banks plus bank-state metadata. A flash writes the
-  *inactive* bank, marks it committed, and flips. An image that fails
-  validation never becomes bootable, and U-Boot falls back to the old
-  bank — observed in the wild, not just theory.
+- **The dual-bank layout is a fallback, not a guarantee.** The
+  firmware partition holds two complete banks plus bank-state
+  metadata. A flash writes the *inactive* bank, marks it committed,
+  and flips. An image that fails validation never becomes bootable,
+  and U-Boot falls back to the old bank — observed in the wild. What
+  it does **not** cover: an image that boots and misbehaves, an
+  interrupted write, or power loss at the wrong moment. Treat every
+  flash as potentially destructive.
 - **A flash writes the inactive bank — check which one is active
   first.** `grep -o "root=[^ ]*" /proc/cmdline` on the device tells you
   (`ubiblock0_4` = bank 1, `ubiblock0_6` = bank 2). Flashing the same
@@ -132,7 +160,7 @@ sha256sum <stock-file>.bin
 
 If the hash differs, stop — you have a different variant/build, and
 nothing in this recipe is verified against it. Copy the image somewhere
-safe; you will need it for rollback (§11).
+you will not lose it; you will need it for rollback (§11).
 
 ## 6. Generate your key
 
@@ -231,7 +259,7 @@ refusals under hub load) and the tools used.
 **Only on devices you own.** This is a debug interface; treat the
 credentials as root secrets.
 
-## 10. Flash — the proven loop
+## 10. Flash — the loop, exactly as run on the authors' hardware
 
 Serve a **push directory** over HTTP from the build machine. Serve the
 push directory *only* — never a repo root that holds keys:
@@ -295,8 +323,8 @@ the stock rootfs — the same binary that ships in it; hash recorded in
 identical loop: push both, dry-run with the stock nm (`-c` on a
 stock-signed image passes with the stock binary), flash detached.
 
-Bank planning that preserves a stock fallback (proven in the drill
-that this recipe is named after):
+Bank planning that preserves a stock fallback (the procedure the
+rollback drill exercised):
 
 1. From your custom boot, flash **stock** → the inactive bank becomes
    stock, the flip makes stock active, your custom bank stays valid as
@@ -337,7 +365,7 @@ binaries), ARMv7 without LSE needs libatomic members merged into
 libcrypto, and the host's `strip` cannot read target ELFs (use the
 cross-strip).
 
-## Appendix B — what has been proven on real hardware
+## Appendix B — what has been run on real hardware
 
 - The dry-check matrix across {stock, patched} nm × {stock-signed,
   custom-signed} images — every combination's exact output recorded.

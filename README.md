@@ -3,16 +3,21 @@
 **Method, docs and tools — not firmware binaries.** A reproducible
 recipe for Deco XE75 (EU V1, stock 1.5.1) owners: how the device's
 firmware verification works, how to build your own signed custom image
-with **your own RSA key**, how to flash it safely, and how to roll back.
+with **your own RSA key**, how to flash it, and how to roll back.
 
 > **Status: draft, private.** Content is being prepared for public
-> release and has not yet had its clean-room rehearsal. Read
-> [SECURITY.md](SECURITY.md) before anything else.
+> release and has not yet had its clean-room rehearsal.
+
+> **Disclaimer: hobbyist research, published as-is. Flashing firmware
+> can destroy your device; the authors take NO responsibility for
+> anything that happens when you use this repository. Read
+> [SECURITY.md](SECURITY.md) and the disclaimer + §1 of REPRODUCE.md
+> first. Not affiliated with TP-Link.**
 
 ## Start here
 
 1. **[REPRODUCE.md](REPRODUCE.md)** — the from-scratch walkthrough:
-   safety first, bill of materials, keygen, patched verifier, build,
+   risk first, bill of materials, keygen, patched verifier, build,
    flash loop, verification, rollback, troubleshooting.
 2. **`docs/`** — the deep material: container format, verification
    architecture, the key bridge, the builder pipeline and its five
@@ -40,5 +45,5 @@ with **your own RSA key**, how to flash it safely, and how to roll back.
 - Deco XE75 **EU V1** on stock **1.5.1 (Build 23251)** only. Every
   other variant, hardware revision or firmware version is untested and
   out of scope.
-- Your device, your network, your risk. Keep the stock image safe —
+- Your device, your network, your risk. Keep the stock image —
   it is your rollback.

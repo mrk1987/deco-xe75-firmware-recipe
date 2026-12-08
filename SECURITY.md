@@ -5,7 +5,8 @@
 This repository is a **recipe**: documentation and tools for owners of
 a TP-Link Deco XE75 (EU V1, stock 1.5.1) to understand their device's
 firmware verification, build their own signed custom firmware, and flash
-it safely. It publishes method and tools — **not firmware binaries**.
+it with a documented rollback path. It publishes method and tools —
+**not firmware binaries**.
 
 Everything here applies **only to mesh hardware you own, on a network
 you control**. The device-side operations ride a debug root channel
@@ -29,13 +30,27 @@ Deco. Use it only on your own devices.
 ## Risk
 
 - Flashing custom firmware voids any warranty posture and can brick a
-  device if interrupted or misapplied. The dual-bank layout is the
-  safety net: a flash writes the *inactive* bank, an invalid image
-  never becomes bootable, and U-Boot falls back. The guide's rollback
-  section is mandatory reading, not optional.
+  device if interrupted or misapplied. The dual-bank layout is a
+  fallback, not a guarantee: a flash writes the *inactive* bank, an
+  invalid image never becomes bootable, and U-Boot falls back — but an
+  image that boots and misbehaves, or an interrupted write, is on the
+  operator. The guide's rollback section is mandatory reading, not
+  optional.
 - A flash takes the radios down for minutes; attached clients drop.
 - Once per recorded history, a post-flash boot did not come up on its
   own and needed a power cycle. Plan for physical access to the device.
+
+## No responsibility
+
+The authors and contributors take **no responsibility** for any
+consequence of using this repository: bricked or damaged devices, lost
+data, disrupted networks, voided warranties, legal trouble, or
+anything else. The material is provided "as is", without warranty of
+any kind (see [LICENSE](LICENSE)). You are solely responsible for
+every command you run, on hardware you own, at your own risk. Nothing
+in this repository makes the process safe; it documents the failure
+modes the authors observed — which may not behave the same way on
+your device.
 
 ## Reporting
 
