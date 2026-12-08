@@ -1,0 +1,7 @@
+# This repo ships POSIX shell scripts (setup-build-env.sh, the example
+# deco-wg) and Python tools that run on Linux build/flash hosts; they must
+# stay LF no matter which platform's core.autocrlf the checkout or a
+# `git archive` uses — a CRLF shell script fails with a bad-interpreter or
+# parse error on the target. text=auto normalizes safely on commit
+# (binaries untouched); eol=lf keeps checkouts LF everywhere.
+* text=auto eol=lf
