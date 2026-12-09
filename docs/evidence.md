@@ -16,7 +16,7 @@ Stock firmware from the
 | Archive | Size (bytes) | SHA-256 |
 |---|---|---|
 | `deco-xe75-eu-v1-1.5.1.zip` | 36,171,338 | `560a8174550e718d1c7bead871ffcef1599f97891242cf51ead7ddb8c65a4b56` |
-| — firmware image inside (1.5.1 Build 23251) | 35,687,616 | `113d595bc14ef2a3651c0b0e3cea3020cc90251700df62dee68cd44fc8b849c2` |
+| — firmware image inside (1.5.1 Build 26090212 Rel. 23251) | 35,687,616 | `113d595bc14ef2a3651c0b0e3cea3020cc90251700df62dee68cd44fc8b849c2` |
 | `deco-xe75-38336-firmware.zip` (1.4.3) | 35,261,613 | `cb84b5aa310b06ec0a24ac5b186e9851221ebc39991e62d7800343a3a497dd8f` |
 | — squashfs inside 1.4.3 | 30,643,592 | `f03113f090d8e2161ffbb70b2dfc5b850299efe0da99c293f75dc96783ad75bb` |
 

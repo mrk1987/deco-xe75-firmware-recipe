@@ -16,7 +16,7 @@ directions). Command details not marked as placeholders were run.
 
 ## Hard limits
 
-- Target: Deco XE75 **EU V1**, stock **1.5.1 (Build 23251)** only.
+- Target: Deco XE75 **EU V1**, stock **1.5.1 Build 26090212 Rel. 23251** only.
   Verify the base image's SHA-256 against REPRODUCE.md §5 before
   anything else. Any other variant, hardware revision or firmware
   version: **stop** and tell the user — nothing here is verified for it.

@@ -49,7 +49,7 @@ with **your own RSA key**, how to flash it, and how to roll back.
 
 ## Hard limits
 
-- Deco XE75 **EU V1** on stock **1.5.1 (Build 23251)** only. Every
+- Deco XE75 **EU V1** on stock **1.5.1 Build 26090212 Rel. 23251** only. Every
   other variant, hardware revision or firmware version is untested and
   out of scope.
 - Your device, your network, your risk. Keep the stock image —

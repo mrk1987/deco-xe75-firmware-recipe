@@ -3,7 +3,7 @@
 How the device decides whether a firmware image is acceptable — the
 knowledge that makes custom signing possible. The full disassembly dump
 is not published; what follows is the distilled result, verified
-against 1.5.1 Build 23251 on real hardware (offsets are from that
+against 1.5.1 Build 26090212 Rel. 23251 on real hardware (offsets are from that
 build; 1.4.3 Build 38336 shares the container layout).
 
 ## Entry points

@@ -27,7 +27,7 @@ was disclosed by **CPlusPlus17** (see CREDITS.md and the public
 |---|---|
 | 1.4.3 Build 38336 | Verified: `0xC456` write, `0x00F0` read, `0xC505` exec |
 | 1.5.0 (public disclosure) | Same opcodes reported |
-| 1.5.1 Build 23251 | Read + write work; **exec validated and rejected**; LuCI-route-cache exec fallback |
+| 1.5.1 Build 26090212 Rel. 23251 | Read + write work; **exec validated and rejected**; LuCI-route-cache exec fallback |
 
 If a unit is missing a handler, a self-test reports what failed. A
 failed exec test does not remove an installed key; a failed write

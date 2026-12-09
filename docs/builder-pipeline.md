@@ -3,7 +3,7 @@
 The builder (`tools/deco_fw_build.py`) rebuilds the container from a
 stock base image + a mods overlay. Every rule below exists because
 violating it failed on real hardware (2026-12-06, XE75 EU V1, 1.5.1
-Build 23251). Read this before debugging your own build.
+Build 26090212 Rel. 23251). Read this before debugging your own build.
 
 ## The rebuild pipeline (proven)
 

@@ -2,7 +2,7 @@
 """TP-Link Deco XE75 container repacker.
 
 Container layout (safeloader CLOUD variant, XE75 v1; offsets verified on
-1.4.3 build 38336 and 1.5.1 build 23251, 2026-12-06):
+1.4.3 build 38336 and 1.5.1 Build 26090212 Rel. 23251, 2026-12-06):
 
     0x0000  u32 BE  total image size
     0x0004  16B     MD5 digest = MD5(salt || image[0x14:] with the signature
